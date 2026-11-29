@@ -52,27 +52,23 @@
   <script>
     const ANIO = 2026, MES = 11, DIA_APERTURA = 1;
     const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+    const CLAVE = 'regaloAbierto2026';
 
-    function fechaHoy() {
-      const q = new URLSearchParams(location.search);
-      const h = new Date();
-      if (q.has('aleatorio')) {
-        h.setFullYear(ANIO, MES, 1 + Math.floor(Math.random() * 26));
-      } else if (q.has('dia')) {
-        const d = parseInt(q.get('dia'), 10);
-        h.setFullYear(ANIO, MES, d >= 1 && d <= 26 ? d : 1);
-      }
-      return h;
+    const h = new Date();
+    let abierto = false;
+    try { abierto = localStorage.getItem(CLAVE) === '1'; } catch (e) {}
+
+    if (!abierto && h >= new Date(ANIO, MES, DIA_APERTURA)) {
+      abierto = true;
+      try { localStorage.setItem(CLAVE, '1'); } catch (e) {}
     }
 
-    const h = fechaHoy();
-    const puedeAbrir = h >= new Date(ANIO, MES, DIA_APERTURA);
-
-    document.getElementById('bloqueado').hidden = puedeAbrir;
-    document.getElementById('abierto').hidden = !puedeAbrir;
-    document.getElementById('info').textContent =
-      'Hoy es ' + h.getDate() + ' de ' + MESES[h.getMonth()] + ' de ' + h.getFullYear() +
-      '. El regalo se abre el 1 de diciembre de 2026.';
+    document.getElementById('bloqueado').hidden = abierto;
+    document.getElementById('abierto').hidden = !abierto;
+    document.getElementById('info').textContent = abierto
+      ? 'Tu regalo está abierto para siempre ❤️.'
+      : 'Hoy es ' + h.getDate() + ' de ' + MESES[h.getMonth()] + ' de ' + h.getFullYear() +
+        '. El regalo se abre el 1 de diciembre de 2026.';
   </script>
 </body>
 </html>
