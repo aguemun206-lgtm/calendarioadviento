@@ -151,7 +151,7 @@
     const hoy = fechaHoy();
 
     function sePuedeAbrir(dia) {
-      return hoy.getFullYear() === ANIO && hoy.getMonth() === MES && dia >= hoy.getDate();
+      return hoy.getFullYear() === ANIO && hoy.getMonth() === MES && hoy.getDate() >= dia;
     }
 
     function esHoy(dia) {
