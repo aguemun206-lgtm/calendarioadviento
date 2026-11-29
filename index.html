@@ -3,41 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mi regalito ❤️ — Calendario de Amor</title>
+<title>Calendario de Amor</title>
 <style>
   * { box-sizing: border-box; }
-  body { margin:0; min-height:100dvh; padding:20px 12px; background:linear-gradient(135deg,#ffd6e7,#ffb3c6);
-         font-family:"Segoe UI",Arial,sans-serif; color:#5d0a26; display:flex; flex-direction:column; align-items:center; }
-  h1 { font-size:1.8rem; margin:8px 0; text-align:center; }
-  .tarjeta { background:rgba(255,255,255,.88); border:2px solid #ff5e8e; border-radius:18px; max-width:600px;
-             width:95%; padding:22px; text-align:center; box-shadow:0 10px 26px rgba(255,94,142,.28); }
-  .candado { font-size:3rem; margin:6px 0; }
-  .mensaje { font-size:1.05rem; line-height:1.55; }
-  img.foto { width:min(100%,320px); border-radius:14px; margin-top:12px; }
-  h2 { font-size:1.2rem; margin-top:18px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(76px,1fr)); gap:10px; max-width:700px; width:100%; margin:16px 0; }
-  a.dia { display:flex; align-items:center; justify-content:center; min-height:76px; text-decoration:none;
-          background:rgba(255,255,255,.72); color:#5d0a26; border-radius:12px; font-size:1.25rem; font-weight:700; }
-  .info { font-size:.9rem; opacity:.85; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    padding: 16px 10px;
+    background: linear-gradient(135deg, #ffd6e7, #ffb3c6);
+    font-family: "Segoe UI", Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+    gap: 12px;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  a.dia {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    min-height: 78px;
+    text-decoration: none;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #5d0a26;
+    background: rgba(255,255,255,.72);
+    border: 2px solid rgba(255,107,157,.35);
+    border-radius: 14px;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  a.dia:active { transform: scale(.96); }
 </style>
 </head>
 <body>
-  <h1>Tu regalito ❤️</h1>
-
-  <div class="tarjeta" id="bloqueado" hidden>
-    <div class="candado">🔒</div>
-    <h2>Todavía no es hora</h2>
-    <p class="mensaje">Este regalo se puede abrir solo desde el <strong>1 de diciembre</strong> en adelante.</p>
-  </div>
-
-  <div class="tarjeta" id="abierto" hidden>
-    <div class="candado">🎁</div>
-    <h2>¡Aquí está tu regalito!</h2>
-    <p class="mensaje">bichitoo ultimo dia de tu calendario de adviento y quiero decirte ya que estoy aquí que eres lo mas bonito que me ha pasado ahora entenderas porque este calendario tiene 26 días y no 24 como los normales y es porque quería que el regalo final sea a mi lado quería que abrieses este ultimo dia a tu lado gordo quería verte feliz conmigo y que seas tu mismo quiero pasar toda mi vida contigo gordito</p>
-    <img class="foto" src="fotos/foto26.jpg" alt="Nuestro regalito">
-  </div>
-
-  <h2>Los 26 días</h2>
   <div class="grid">
     <a class="dia" href="dias/d1.html">1</a><a class="dia" href="dias/d2.html">2</a><a class="dia" href="dias/d3.html">3</a><a class="dia" href="dias/d4.html">4</a><a class="dia" href="dias/d5.html">5</a>
     <a class="dia" href="dias/d6.html">6</a><a class="dia" href="dias/d7.html">7</a><a class="dia" href="dias/d8.html">8</a><a class="dia" href="dias/d9.html">9</a><a class="dia" href="dias/d10.html">10</a>
@@ -46,33 +48,5 @@
     <a class="dia" href="dias/d21.html">21</a><a class="dia" href="dias/d22.html">22</a><a class="dia" href="dias/d23.html">23</a><a class="dia" href="dias/d24.html">24</a><a class="dia" href="dias/d25.html">25</a>
     <a class="dia" href="dias/d26.html">26</a>
   </div>
-
-  <p class="info" id="info"></p>
-
-  <script>
-    const ANIO = 2026, MES = 11, DIA_APERTURA = 1;
-    const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-
-    function fechaHoy() {
-      const q = new URLSearchParams(location.search);
-      const h = new Date();
-      if (q.has('aleatorio')) {
-        h.setFullYear(ANIO, MES, 1 + Math.floor(Math.random() * 26));
-      } else if (q.has('dia')) {
-        const d = parseInt(q.get('dia'), 10);
-        h.setFullYear(ANIO, MES, d >= 1 && d <= 26 ? d : 1);
-      }
-      return h;
-    }
-
-    const h = fechaHoy();
-    const puedeAbrir = h >= new Date(ANIO, MES, DIA_APERTURA);
-
-    document.getElementById('bloqueado').hidden = puedeAbrir;
-    document.getElementById('abierto').hidden = !puedeAbrir;
-    document.getElementById('info').textContent =
-      'Hoy es ' + h.getDate() + ' de ' + MESES[h.getMonth()] + ' de ' + h.getFullYear() +
-      '. El regalo se abre el 1 de diciembre de 2026.';
-  </script>
 </body>
 </html>
