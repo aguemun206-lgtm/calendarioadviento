@@ -137,15 +137,7 @@
     const ANIO = 2026, MES = 11, DIAS = 26;
 
     function fechaHoy() {
-      const q = new URLSearchParams(location.search);
-      const h = new Date();
-      if (q.has('aleatorio')) {
-        h.setFullYear(ANIO, MES, 1 + Math.floor(Math.random() * DIAS));
-      } else if (q.has('dia')) {
-        const d = parseInt(q.get('dia'), 10);
-        h.setFullYear(ANIO, MES, d >= 1 && d <= DIAS ? d : 1);
-      }
-      return h;
+      return new Date();
     }
 
     const hoy = fechaHoy();

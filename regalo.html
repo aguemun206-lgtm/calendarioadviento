@@ -72,15 +72,7 @@
     const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 
     function fechaHoy() {
-      const q = new URLSearchParams(location.search);
-      const h = new Date();
-      if (q.has('aleatorio')) {
-        h.setFullYear(ANIO, MES, 1 + Math.floor(Math.random() * 26));
-      } else if (q.has('dia')) {
-        const d = parseInt(q.get('dia'), 10);
-        h.setFullYear(ANIO, MES, d >= 1 && d <= 26 ? d : 1);
-      }
-      return h;
+      return new Date();
     }
 
     const h = fechaHoy();
