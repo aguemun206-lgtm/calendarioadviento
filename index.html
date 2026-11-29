@@ -66,6 +66,16 @@
   }
   button.dia:active { transform: scale(.96); }
   button.dia.bloqueado { opacity: .45; }
+  button.dia.activo {
+    background: #fff8fc;
+    border-color: #ff5e8e;
+    box-shadow: 0 6px 14px rgba(255,94,142,.35);
+  }
+  button.dia.hoy {
+    border-width: 3px;
+    animation: latir 1.6s ease-in-out infinite;
+  }
+  @keyframes latir { 50% { transform: scale(1.05); } }
   .capa {
     position: fixed;
     inset: 0;
@@ -138,9 +148,14 @@
       return h;
     }
 
+    const hoy = fechaHoy();
+
     function sePuedeAbrir(dia) {
-      const h = fechaHoy();
-      return h >= new Date(ANIO, MES, dia) && h <= new Date(ANIO, MES, 26);
+      return hoy >= new Date(ANIO, MES, dia) && hoy <= new Date(ANIO, MES, 26);
+    }
+
+    function esHoy(dia) {
+      return hoy.getFullYear() === ANIO && hoy.getMonth() === MES && hoy.getDate() === dia;
     }
 
     const grid = document.getElementById('grid');
@@ -150,7 +165,7 @@
     for (let dia = 1; dia <= DIAS; dia++) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'dia' + (sePuedeAbrir(dia) ? '' : ' bloqueado');
+      b.className = 'dia' + (sePuedeAbrir(dia) ? ' activo' : ' bloqueado') + (esHoy(dia) ? ' hoy' : '');
       b.textContent = String(dia);
       b.addEventListener('click', () => {
         if (!sePuedeAbrir(dia)) return;
@@ -169,7 +184,7 @@
       if (e.target === capa) { capa.hidden = true; qr.src = ''; }
     });
 
-    const entra = fechaHoy() >= new Date(ANIO, MES, 1);
+    const entra = hoy >= new Date(ANIO, MES, 1);
     setTimeout(() => {
       document.getElementById('carga').hidden = true;
       if (entra) {
