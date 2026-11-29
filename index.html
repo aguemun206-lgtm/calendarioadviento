@@ -119,7 +119,7 @@
 
   <div class="pantalla" id="bloqueado" hidden>
     <div class="candado">🔒</div>
-    <p><strong>Todavía no es hora.</strong><br>El calendario se abre el 1 de diciembre de 2026.</p>
+    <p><strong>Todavía no es hora.</strong><br>El calendario solo se abre en diciembre de 2026, desde el día 1.</p>
   </div>
 
   <div id="calendario" hidden>
@@ -184,7 +184,7 @@
       if (e.target === capa) { capa.hidden = true; qr.src = ''; }
     });
 
-    const entra = hoy >= new Date(ANIO, MES, 1);
+    const entra = hoy.getFullYear() === ANIO && hoy.getMonth() === MES;
     setTimeout(() => {
       document.getElementById('carga').hidden = true;
       if (entra) {
