@@ -101,7 +101,7 @@
 
     function sePuedeAbrir(dia) {
       const h = fechaHoy();
-      return h.getFullYear() === ANIO && h.getMonth() === MES && h.getDate() === dia;
+      return h >= new Date(ANIO, MES, dia) && h <= new Date(ANIO, MES, 26);
     }
 
     const grid = document.getElementById('grid');
