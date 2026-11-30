@@ -119,7 +119,7 @@
 
   <div class="pantalla" id="bloqueado" hidden>
     <div class="candado">🔒</div>
-    <p><strong>Todavía no es hora.</strong><br>El calendario solo se abre en diciembre de 2026, desde el día 1.</p>
+    <p><strong>Todavía no es hora.</strong><br>El calendario se abre el 1 de diciembre de 2026 a las 21:00.</p>
   </div>
 
   <div id="calendario" hidden>
@@ -143,11 +143,13 @@
     const hoy = fechaHoy();
 
     function sePuedeAbrir(dia) {
-      return hoy.getFullYear() === ANIO && hoy.getMonth() === MES && hoy.getDate() >= dia;
+      return hoy >= new Date(ANIO, MES, dia, 21, 0, 0);
     }
 
     function esHoy(dia) {
-      return hoy.getFullYear() === ANIO && hoy.getMonth() === MES && hoy.getDate() === dia;
+      const d = new Date(hoy);
+      if (d.getHours() < 21) d.setDate(d.getDate() - 1);
+      return d.getFullYear() === ANIO && d.getMonth() === MES && d.getDate() === dia;
     }
 
     const grid = document.getElementById('grid');
@@ -176,7 +178,7 @@
       if (e.target === capa) { capa.hidden = true; qr.src = ''; }
     });
 
-    const entra = hoy.getFullYear() === ANIO && hoy.getMonth() === MES;
+    const entra = hoy >= new Date(ANIO, MES, 1, 21, 0, 0);
     setTimeout(() => {
       document.getElementById('carga').hidden = true;
       if (entra) {
