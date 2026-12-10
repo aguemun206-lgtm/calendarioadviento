@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -109,6 +109,15 @@
     font: inherit;
     font-weight: 700;
   }
+  #sorpresaWrap{max-width:700px;margin:18px auto 0;text-align:center}
+  #sorpresaWrap[hidden]{display:none}
+  .sorpresa{
+    min-height:52px;padding:12px 28px;border-radius:999px;border:2px solid #ff5e8e;
+    background:linear-gradient(135deg,#ff5e8e,#ff8fb3);color:#fff;font:inherit;font-size:1.05rem;
+    font-weight:800;letter-spacing:1px;box-shadow:0 8px 20px rgba(255,94,142,.35);
+    cursor:pointer;touch-action:manipulation
+  }
+  .sorpresa:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -118,16 +127,19 @@
   </div>
 
   <div class="pantalla" id="bloqueado" hidden>
-    <div class="candado">🔒</div>
-    <p><strong>Todavía no es hora.</strong><br>El calendario se abre el 1 de diciembre de 2026 a las 21:00.</p>
+    <div class="candado">ðŸ”’</div>
+    <p><strong>TodavÃ­a no es hora.</strong><br>El calendario se abre el 1 de diciembre de 2026 a las 21:00.</p>
   </div>
 
   <div id="calendario" hidden>
     <div class="grid" id="grid"></div>
+    <div id="sorpresaWrap" hidden>
+      <button id="btnSorpresa" class="sorpresa" type="button">SORPRESA</button>
+    </div>
 
     <div class="capa" id="capa" hidden>
       <div class="tarjeta">
-        <img id="qr" src="" alt="QR del día">
+        <img id="qr" src="" alt="QR del dÃ­a">
         <button class="cerrar" id="cerrar" type="button">Cerrar</button>
       </div>
     </div>
@@ -135,6 +147,8 @@
 
   <script>
     const ANIO = 2026, MES = 11, DIAS = 26;
+    const SORPRESA_DIA = 27;
+    const SORPRESA_URL = 'https://aguemun206-lgtm.github.io/menuderegalito/';
 
     function fechaHoy() {
       return new Date();
@@ -164,7 +178,7 @@
       b.addEventListener('click', () => {
         if (!sePuedeAbrir(dia)) return;
         qr.src = 'qrs/qr_d' + dia + '.png';
-        qr.alt = 'QR del día ' + dia;
+        qr.alt = 'QR del dÃ­a ' + dia;
         capa.hidden = false;
       });
       grid.appendChild(b);
@@ -178,11 +192,18 @@
       if (e.target === capa) { capa.hidden = true; qr.src = ''; }
     });
 
+    const btnSorpresa = document.getElementById('btnSorpresa');
+    if (btnSorpresa) {
+      btnSorpresa.addEventListener('click', () => { location.href = SORPRESA_URL; });
+    }
+
     const entra = hoy >= new Date(ANIO, MES, 1, 21, 0, 0);
     setTimeout(() => {
       document.getElementById('carga').hidden = true;
       if (entra) {
         document.getElementById('calendario').hidden = false;
+        const sw = document.getElementById('sorpresaWrap');
+        if (sw && sePuedeAbrir(SORPRESA_DIA)) sw.hidden = false;
       } else {
         document.getElementById('bloqueado').hidden = false;
       }
@@ -190,3 +211,4 @@
   </script>
 </body>
 </html>
+
