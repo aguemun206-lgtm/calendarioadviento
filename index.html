@@ -118,6 +118,31 @@
     cursor:pointer;touch-action:manipulation
   }
   .sorpresa:active{transform:scale(.97)}
+  #cuenta27[hidden]{display:none}
+  #cuenta27{
+    position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;padding:24px;text-align:center;color:#7a1036;
+    background:linear-gradient(135deg,rgba(255,214,231,.96),rgba(255,179,198,.96));
+  }
+  #cuenta27 .titulo{font-size:1.35rem;font-weight:800}
+  #cuenta27 .sub{font-size:1rem;opacity:.9}
+  #cuenta27 .reloj{
+    font-size:clamp(3rem,12vw,5.2rem);font-weight:900;letter-spacing:4px;
+    background:rgba(255,255,255,.72);border:2px solid rgba(255,94,142,.45);
+    padding:14px 24px;border-radius:20px;box-shadow:0 10px 28px rgba(255,94,142,.25);
+    min-width:240px;
+  }
+  #cuenta27 .nota{font-size:.95rem;max-width:320px}
+  #lluviaCorazones{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:40}
+  .corazon-caida{
+    position:absolute;top:-12vh;animation-name:caerCorazon;animation-timing-function:linear;animation-fill-mode:forwards;
+    text-shadow:0 4px 10px rgba(255,94,142,.35);user-select:none;
+  }
+  @keyframes caerCorazon{
+    0%{transform:translateY(-10vh) translateX(0) rotate(0deg);opacity:0}
+    10%{opacity:1}
+    100%{transform:translateY(115vh) translateX(var(--deriva)) rotate(360deg);opacity:.95}
+  }
 </style>
 </head>
 <body>
@@ -145,10 +170,20 @@
     </div>
   </div>
 
+  <div id="cuenta27" hidden>
+    <div class="titulo">Algo bonito está por llegar...</div>
+    <div class="sub">La sorpresa se desbloquea en</div>
+    <div class="reloj" id="reloj27">01:00:00</div>
+    <div class="nota">Espera un poquito, mi amor ❤</div>
+  </div>
+  <div id="lluviaCorazones" hidden></div>
+
   <script>
     const ANIO = 2026, MES = 11, DIAS = 26;
     const SORPRESA_DIA = 27;
     const SORPRESA_URL = 'https://aguemun206-lgtm.github.io/menuderegalito/';
+    const INICIO_CUENTA = new Date(ANIO, MES, 27, 20, 0, 0);
+    const FIN_CUENTA = new Date(ANIO, MES, 27, 21, 0, 0);
 
     function fechaHoy() {
       return new Date();
@@ -197,8 +232,72 @@
       btnSorpresa.addEventListener('click', () => { location.href = SORPRESA_URL; });
     }
 
+    function enCuentaAtras() {
+      const ahora = fechaHoy();
+      return ahora >= INICIO_CUENTA && ahora < FIN_CUENTA;
+    }
+
+    let lluviaTimer = null;
+    function iniciarLluviaCorazones() {
+      const capaLluvia = document.getElementById('lluviaCorazones');
+      if (!capaLluvia || lluviaTimer) return;
+      capaLluvia.hidden = false;
+      const corazones = ['❤','💖','💗','💘','💝','💕','💞','💓','🩷','🤍'];
+      lluviaTimer = setInterval(() => {
+        for (let i = 0; i < 4; i++) {
+          const c = document.createElement('span');
+          c.className = 'corazon-caida';
+          c.textContent = corazones[Math.floor(Math.random() * corazones.length)];
+          c.style.left = (Math.random() * 100) + 'vw';
+          c.style.fontSize = (18 + Math.random() * 28) + 'px';
+          c.style.animationDuration = (4 + Math.random() * 4) + 's';
+          c.style.setProperty('--deriva', ((Math.random() - 0.5) * 120) + 'px');
+          c.style.opacity = (0.65 + Math.random() * 0.35).toFixed(2);
+          capaLluvia.appendChild(c);
+          setTimeout(() => c.remove(), 9000);
+        }
+      }, 220);
+    }
+
+    function mostrarSorpresaFinal() {
+      const capaLluvia = document.getElementById('lluviaCorazones');
+      if (lluviaTimer) { clearInterval(lluviaTimer); lluviaTimer = null; }
+      if (capaLluvia) capaLluvia.hidden = true;
+      document.getElementById('cuenta27').hidden = true;
+      document.getElementById('calendario').hidden = false;
+      const sw = document.getElementById('sorpresaWrap');
+      if (sw) sw.hidden = false;
+    }
+
+    function actualizarCuenta() {
+      const ahora = fechaHoy();
+      const restante = FIN_CUENTA - ahora;
+      if (restante <= 0) { mostrarSorpresaFinal(); return true; }
+      const total = Math.max(0, Math.floor(restante / 1000));
+      const h = String(Math.floor(total / 3600)).padStart(2, '0');
+      const m = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
+      const seg = String(total % 60).padStart(2, '0');
+      document.getElementById('reloj27').textContent = h + ':' + m + ':' + seg;
+      return false;
+    }
+
+    function iniciarCuentaAtras() {
+      document.getElementById('carga').hidden = true;
+      document.getElementById('bloqueado').hidden = true;
+      document.getElementById('calendario').hidden = true;
+      document.getElementById('cuenta27').hidden = false;
+      iniciarLluviaCorazones();
+      if (!actualizarCuenta()) {
+        const t = setInterval(() => { if (actualizarCuenta()) clearInterval(t); }, 1000);
+      }
+    }
+
     const entra = hoy >= new Date(ANIO, MES, 1, 21, 0, 0);
     setTimeout(() => {
+      if (enCuentaAtras()) {
+        iniciarCuentaAtras();
+        return;
+      }
       document.getElementById('carga').hidden = true;
       if (entra) {
         document.getElementById('calendario').hidden = false;
