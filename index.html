@@ -325,8 +325,9 @@
       const ahora = fechaHoy();
       const clave = 'avisoNoche-' + ahora.getFullYear() + '-' + ahora.getMonth() + '-' + ahora.getDate();
       const esNoche = ahora.getHours() >= 20 || ahora.getHours() < 6;
-      if (!esNoche) return;
-      try { if (localStorage.getItem(clave)) return; } catch (e) {}
+      const simulando = new URLSearchParams(location.search).has('simular');
+      if (!esNoche && !simulando) return;
+      try { if (!simulando && localStorage.getItem(clave)) return; } catch (e) {}
       const aviso = document.getElementById('avisoNoche');
       const cerrar = document.getElementById('cerrarAviso');
       if (!aviso) return;
@@ -343,6 +344,7 @@
     setTimeout(() => {
       if (enCuentaAtras()) {
         iniciarCuentaAtras();
+        mostrarAvisoNoche();
         return;
       }
       document.getElementById('carga').hidden = true;
