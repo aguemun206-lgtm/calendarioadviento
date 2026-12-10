@@ -186,8 +186,14 @@
     const FIN_CUENTA = new Date(ANIO, MES, 27, 21, 0, 0);
 
     function fechaHoy() {
+      const p = new URLSearchParams(location.search).get('simular');
+      if (p) {
+        const base = new Date(p);
+        if (!isNaN(base)) return new Date(base.getTime() + (Date.now() - __inicioReal));
+      }
       return new Date();
     }
+    const __inicioReal = Date.now();
 
     const hoy = fechaHoy();
 
