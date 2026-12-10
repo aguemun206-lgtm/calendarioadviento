@@ -142,6 +142,13 @@
   }
   #cuenta27 .nota{font-size:.95rem;max-width:320px}
   #lluviaCorazones{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:40}
+  .aviso{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(93,10,38,.35)}
+  .aviso[hidden]{display:none}
+  .aviso-card{max-width:340px;width:100%;background:#fff8fc;border:2px solid #ff7aa8;border-radius:22px;padding:26px 22px;text-align:center;box-shadow:0 16px 40px rgba(93,10,38,.28);animation:popAviso .35s ease}
+  @keyframes popAviso{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+  .aviso-corazon{font-size:3rem;line-height:1;margin-bottom:10px}
+  .aviso-texto{font-size:1.25rem;font-weight:800;color:#7a1036;line-height:1.45;margin:0 0 16px}
+  .aviso-btn{min-height:44px;padding:10px 24px;border:0;border-radius:999px;background:#ff5e8e;color:#fff;font:inherit;font-weight:700;cursor:pointer}
   .corazon-caida{
     position:absolute;top:-12vh;animation-name:caerCorazon;animation-timing-function:linear;animation-fill-mode:forwards;
     text-shadow:0 4px 10px rgba(255,94,142,.35);user-select:none;
@@ -185,6 +192,14 @@
     <div class="nota">Espera un poquito, mi amor ❤</div>
   </div>
   <div id="lluviaCorazones" hidden></div>
+
+  <div id="avisoNoche" class="aviso" hidden>
+    <div class="aviso-card" role="dialog" aria-modal="true" aria-label="Aviso">
+      <div class="aviso-corazon">💌</div>
+      <p class="aviso-texto">Una sorpresa te espera pronto</p>
+      <button id="cerrarAviso" class="aviso-btn" type="button">Cerrar</button>
+    </div>
+  </div>
 
   <script>
     const ANIO = 2026, MES = 11, DIAS = 26;
@@ -306,6 +321,24 @@
       }
     }
 
+    function mostrarAvisoNoche() {
+      const ahora = fechaHoy();
+      const clave = 'avisoNoche-' + ahora.getFullYear() + '-' + ahora.getMonth() + '-' + ahora.getDate();
+      const esNoche = ahora.getHours() >= 20 || ahora.getHours() < 6;
+      if (!esNoche) return;
+      try { if (localStorage.getItem(clave)) return; } catch (e) {}
+      const aviso = document.getElementById('avisoNoche');
+      const cerrar = document.getElementById('cerrarAviso');
+      if (!aviso) return;
+      const ocultar = () => {
+        aviso.hidden = true;
+        try { localStorage.setItem(clave, '1'); } catch (e) {}
+      };
+      if (cerrar) cerrar.addEventListener('click', ocultar, { once: true });
+      aviso.addEventListener('click', e => { if (e.target === aviso) ocultar(); });
+      aviso.hidden = false;
+    }
+
     const entra = hoy >= new Date(ANIO, MES, 1, 21, 0, 0);
     setTimeout(() => {
       if (enCuentaAtras()) {
@@ -320,6 +353,7 @@
       } else {
         document.getElementById('bloqueado').hidden = false;
       }
+      mostrarAvisoNoche();
     }, 1200);
   </script>
 </body>
