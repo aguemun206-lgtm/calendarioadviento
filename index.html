@@ -109,15 +109,23 @@
     font: inherit;
     font-weight: 700;
   }
-  #sorpresaWrap{max-width:700px;margin:18px auto 0;text-align:center}
+  #sorpresaWrap{max-width:700px;margin:28px auto 0;text-align:center}
   #sorpresaWrap[hidden]{display:none}
   .sorpresa{
-    min-height:52px;padding:12px 28px;border-radius:999px;border:2px solid #ff5e8e;
-    background:linear-gradient(135deg,#ff5e8e,#ff8fb3);color:#fff;font:inherit;font-size:1.05rem;
-    font-weight:800;letter-spacing:1px;box-shadow:0 8px 20px rgba(255,94,142,.35);
-    cursor:pointer;touch-action:manipulation
+    position:relative;width:min(280px,78vw);aspect-ratio:1/1;padding:0;border:0;background:transparent;color:#fff;
+    font:inherit;font-size:clamp(1.5rem,6vw,2.2rem);font-weight:900;letter-spacing:2px;
+    cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;
+    text-shadow:0 4px 12px rgba(120,10,40,.35);filter:drop-shadow(0 14px 26px rgba(255,94,142,.45));
+    transition:transform .15s ease;
   }
-  .sorpresa:active{transform:scale(.97)}
+  .sorpresa::before{
+    content:"";position:absolute;inset:0;background:linear-gradient(180deg,#ff7aa8,#ff4f86 60%,#e93f76);
+    clip-path:polygon(50% 88%, 16% 60%, 6% 38%, 10% 22%, 24% 12%, 40% 14%, 50% 28%, 60% 14%, 76% 12%, 90% 22%, 94% 38%, 84% 60%);
+    border-radius:18px;
+  }
+  .sorpresa span{position:relative;z-index:1;margin-top:-8px}
+  .sorpresa:hover{transform:scale(1.04)}
+  .sorpresa:active{transform:scale(.96)}
   #cuenta27[hidden]{display:none}
   #cuenta27{
     position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -159,7 +167,7 @@
   <div id="calendario" hidden>
     <div class="grid" id="grid"></div>
     <div id="sorpresaWrap" hidden>
-      <button id="btnSorpresa" class="sorpresa" type="button">SORPRESA</button>
+      <button id="btnSorpresa" class="sorpresa" type="button" aria-label="Sorpresa"><span>SORPRESA</span></button>
     </div>
 
     <div class="capa" id="capa" hidden>
