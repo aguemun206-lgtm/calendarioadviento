@@ -25,6 +25,10 @@
   body.tema-amor2{--bg1:#ffe3ef;--bg2:#ffc2d7;--ink:#6b1233;--accent:#ff4f8b;--accent2:#ff9ec0;--card:rgba(255,255,255,.75);--card2:#fff6fa}
   body.tema-amor3{--bg1:#ffd9e5;--bg2:#ff9fbe;--ink:#6a0f2f;--accent:#e8437a;--accent2:#ff7fab;--card:rgba(255,246,249,.75);--card2:#fff3f7}
   body.tema-amor4{--bg1:#ffe9f1;--bg2:#f7bfd3;--ink:#6d1b3b;--accent:#d94f86;--accent2:#f28db3;--card:rgba(255,255,255,.78);--card2:#fff8fb}
+  body.tema-amor5{--bg1:#fff0f5;--bg2:#ffccdd;--ink:#7a1036;--accent:#ff3f86;--accent2:#ff86b0;--card:rgba(255,255,255,.8);--card2:#fff7fa}
+  body.tema-amor6{--bg1:#fde2ea;--bg2:#f9b7c9;--ink:#6a1230;--accent:#e04b7d;--accent2:#f08aab;--card:rgba(255,250,252,.78);--card2:#fff5f8}
+  body.tema-amor7{--bg1:#ffe6ee;--bg2:#ffbfd2;--ink:#5f1231;--accent:#ff5f95;--accent2:#ff9fbe;--card:rgba(255,255,255,.74);--card2:#fff7fa}
+  body.tema-amor8{--bg1:#ffdce8;--bg2:#ffafc8;--ink:#651233;--accent:#f2528d;--accent2:#ff8db4;--card:rgba(255,245,248,.76);--card2:#fff3f7}
   .pantalla {
     position: fixed;
     inset: 0;
@@ -399,40 +403,70 @@
       setTimeout(() => { if (!capa.children.length) capa.hidden = true; }, 11500);
     }
 
+    function aplicarAccionAmor(accion, mensaje) {
+      const acciones = {
+        mensajes: () => mostrarBurbujaAmor(mensaje),
+        corazones: () => lanzarFlotantesAmor(),
+        ambos: () => { mostrarBurbujaAmor(mensaje); lanzarFlotantesAmor(); },
+        lluvia: () => lanzarFlotantesAmor(),
+        mensaje_doble: () => { mostrarBurbujaAmor(mensaje); setTimeout(() => mostrarBurbujaAmor('Está cada vez más cerca... \uD83D\uDC98'), 1800); },
+        lluvia_suave: () => {
+          const capa = document.getElementById('capaAmor');
+          if (!capa) return;
+          capa.hidden = false;
+          const emojis = ['\uD83D\uDC96','\uD83D\uDC95','\uD83D\uDC97','\uD83D\uDC9E','\uD83C\uDF39','\uD83E\uDD70'];
+          for (let i = 0; i < 40; i++) {
+            const el = document.createElement('span');
+            el.className = 'flotante-amor';
+            el.textContent = aleatorio(emojis);
+            el.style.left = (Math.random() * 100) + 'vw';
+            el.style.fontSize = (16 + Math.random() * 22) + 'px';
+            el.style.animationDuration = (4.5 + Math.random() * 4.5) + 's';
+            el.style.animationDelay = (Math.random() * 5) + 's';
+            el.style.setProperty('--dx', ((Math.random() - 0.5) * 16) + 'vw');
+            capa.appendChild(el);
+            setTimeout(() => el.remove(), 11000);
+          }
+          setTimeout(() => { if (!capa.children.length) capa.hidden = true; }, 11500);
+        }
+      };
+      (acciones[accion] || acciones.ambos)();
+    }
+
     function efectoAmorAleatorio() {
       const ahora = fechaHoy();
       const params = new URLSearchParams(location.search);
       const simulando = params.has('simular');
       const forzar = params.get('amor') === '1';
       const hoyN = diaNum(ahora);
-      const keyEstado = 'amorEstado-v1';
+      const keyEstado = 'amorEstado-v2';
       let estado = null;
       try { estado = JSON.parse(localStorage.getItem(keyEstado) || 'null'); } catch (e) { estado = null; }
 
       const guardar = () => { try { if (!simulando) localStorage.setItem(keyEstado, JSON.stringify(estado)); } catch (e) {} };
 
       if (!estado || typeof estado.nextDia !== 'number') {
-        // Primera vez: día aleatorio (puede ser hoy) para que no sea predecible.
         const offset = Math.floor(Math.random() * 4); // 0..3 días
         estado = { nextDia: hoyN + offset, ultimoDisparo: -1, temaDia: '', accionDia: '', mensajeDia: '' };
         guardar();
       } else if (hoyN > estado.nextDia && estado.ultimoDisparo !== estado.nextDia) {
-        // Se pasó el día programado sin mostrarse: actívalo hoy.
         estado.nextDia = hoyN;
         guardar();
       }
 
       if (!forzar && hoyN !== estado.nextDia) return;
 
-      // Elegir tema/acción aleatorios una vez por día de efecto.
-      const temas = ['tema-amor1','tema-amor2','tema-amor3','tema-amor4'];
-      const acciones = ['mensajes','corazones','ambos'];
+      const temas = ['tema-amor1','tema-amor2','tema-amor3','tema-amor4','tema-amor5','tema-amor6','tema-amor7','tema-amor8'];
+      const acciones = ['mensajes','corazones','ambos','lluvia','mensaje_doble','lluvia_suave'];
       const mensajes = [
         'La sorpresa se acerca... \uD83D\uDC96',
         'La sorpresa a\u00FAn est\u00E1 m\u00E1s cerca... \uD83D\uDC98',
         'Cada vez falta menos para la sorpresa... \uD83E\uDD70',
         'Shhh... la sorpresa est\u00E1 cada vez m\u00E1s cerquita \uD83D\uDC9E',
-        'Te mando muchos corazones mientras llega la sorpresa \uD83D\uDC97'
+        'Te mando muchos corazones mientras llega la sorpresa \uD83D\uDC97',
+        'Pista: algo bonito se acerca... \uD83D\uDC9D',
+        'Cuenta atr\u00E1s de amor activada... \uD83D\uDC95',
+        'La sorpresa ya casi est\u00E1 aqu\u00ED... \uD83D\uDE0D'
       ];
       if (estado.diaEfecto !== hoyN || !estado.temaDia) {
         estado.diaEfecto = hoyN;
@@ -442,23 +476,17 @@
         guardar();
       }
 
-      document.body.classList.remove('tema-amor1','tema-amor2','tema-amor3','tema-amor4');
+      document.body.classList.remove('tema-amor1','tema-amor2','tema-amor3','tema-amor4','tema-amor5','tema-amor6','tema-amor7','tema-amor8');
       document.body.classList.add(estado.temaDia);
 
       const yaMostrado = !simulando && !forzar && estado.ultimoDisparo === hoyN;
       if (yaMostrado) return;
 
-      if (estado.accionDia === 'mensajes' || estado.accionDia === 'ambos') {
-        mostrarBurbujaAmor(estado.mensajeDia);
-      }
-      if (estado.accionDia === 'corazones' || estado.accionDia === 'ambos') {
-        lanzarFlotantesAmor();
-      }
+      aplicarAccionAmor(estado.accionDia, estado.mensajeDia);
 
       if (!forzar) {
         estado.ultimoDisparo = hoyN;
-        estado.nextDia = hoyN + 2 + Math.floor(Math.random() * 3); // siguiente en 2-4 días (aleatorio, media ~3)
-        // limpiar selección del día para que la próxima vez sea aleatoria
+        estado.nextDia = hoyN + 2 + Math.floor(Math.random() * 3); // siguiente en 2-4 días
         estado.temaDia = '';
         estado.accionDia = '';
         estado.mensajeDia = '';
