@@ -395,53 +395,69 @@
 
     function efectoAmorAleatorio() {
       const ahora = fechaHoy();
-      const simulando = new URLSearchParams(location.search).has('simular');
+      const params = new URLSearchParams(location.search);
+      const simulando = params.has('simular');
+      const forzar = params.get('amor') === '1';
       const hoyN = diaNum(ahora);
       const keyEstado = 'amorEstado-v1';
       let estado = null;
       try { estado = JSON.parse(localStorage.getItem(keyEstado) || 'null'); } catch (e) { estado = null; }
 
-      // Decide si toca activar hoy: una ventana aleatoria de ~3 días.
-      if (!estado || typeof estado.nextDia !== 'number' || hoyN > estado.nextDia + 0) {
-        // Si no hay estado o ya pasó el día programado sin disparar (o nunca hubo), programar.
-        if (!estado) {
-          // Primera visita: 50% hoy, si no en 1-3 días.
-          const offset = Math.random() < 0.5 ? 0 : (1 + Math.floor(Math.random() * 3));
-          estado = { nextDia: hoyN + offset, ultimoDisparo: -1 };
-          try { if (!simulando) localStorage.setItem(keyEstado, JSON.stringify(estado)); } catch (e) {}
-        } else if (hoyN > estado.nextDia) {
-          // se pasó, reprogramar desde hoy
-          estado.nextDia = hoyN;
-          try { if (!simulando) localStorage.setItem(keyEstado, JSON.stringify(estado)); } catch (e) {}
-        }
+      const guardar = () => { try { if (!simulando) localStorage.setItem(keyEstado, JSON.stringify(estado)); } catch (e) {} };
+
+      if (!estado || typeof estado.nextDia !== 'number') {
+        // Primera vez: día aleatorio (puede ser hoy) para que no sea predecible.
+        const offset = Math.floor(Math.random() * 4); // 0..3 días
+        estado = { nextDia: hoyN + offset, ultimoDisparo: -1, temaDia: '', accionDia: '', mensajeDia: '' };
+        guardar();
+      } else if (hoyN > estado.nextDia && estado.ultimoDisparo !== estado.nextDia) {
+        // Se pasó el día programado sin mostrarse: actívalo hoy.
+        estado.nextDia = hoyN;
+        guardar();
       }
 
-      if (hoyN !== estado.nextDia) return;
-      if (!simulando && estado.ultimoDisparo === hoyN) return;
+      if (!forzar && hoyN !== estado.nextDia) return;
 
-      aplicarTemaAmoroso();
-
+      // Elegir tema/acción aleatorios una vez por día de efecto.
+      const temas = ['tema-amor1','tema-amor2','tema-amor3','tema-amor4'];
+      const acciones = ['mensajes','corazones','ambos'];
       const mensajes = [
-        'Hoy el calendario viene con extra de amor 💖',
-        'Recordatorio: me encantas un montón 🥰',
-        'Sorpresita de amor para ti 💘',
-        'Este día viene con modo enamorado activado 💞',
-        'Te mando muchos corazones y un abrazo enorme 💗'
+        'Hoy el calendario viene con extra de amor \uD83D\uDC96',
+        'Recordatorio: me encantas un montón \uD83E\uDD70',
+        'Sorpresita de amor para ti \uD83D\uDC98',
+        'Este día viene con modo enamorado activado \uD83D\uDC9E',
+        'Te mando muchos corazones y un abrazo enorme \uD83D\uDC97'
       ];
-      const accion = aleatorio(['mensajes','corazones','ambos']);
-
-      if (accion === 'mensajes' || accion === 'ambos') {
-        mostrarBurbujaAmor(aleatorio(mensajes));
+      if (estado.diaEfecto !== hoyN || !estado.temaDia) {
+        estado.diaEfecto = hoyN;
+        estado.temaDia = aleatorio(temas);
+        estado.accionDia = aleatorio(acciones);
+        estado.mensajeDia = aleatorio(mensajes);
+        guardar();
       }
-      if (accion === 'corazones' || accion === 'ambos') {
+
+      document.body.classList.remove('tema-amor1','tema-amor2','tema-amor3','tema-amor4');
+      document.body.classList.add(estado.temaDia);
+
+      const yaMostrado = !simulando && !forzar && estado.ultimoDisparo === hoyN;
+      if (yaMostrado) return;
+
+      if (estado.accionDia === 'mensajes' || estado.accionDia === 'ambos') {
+        mostrarBurbujaAmor(estado.mensajeDia);
+      }
+      if (estado.accionDia === 'corazones' || estado.accionDia === 'ambos') {
         lanzarFlotantesAmor();
       }
 
-      // Programar siguiente en 2-4 días (media ~3), aleatorio.
-      const siguienteEn = 2 + Math.floor(Math.random() * 3); // 2,3,4
-      estado.ultimoDisparo = hoyN;
-      estado.nextDia = hoyN + siguienteEn;
-      try { if (!simulando) localStorage.setItem(keyEstado, JSON.stringify(estado)); } catch (e) {}
+      if (!forzar) {
+        estado.ultimoDisparo = hoyN;
+        estado.nextDia = hoyN + 2 + Math.floor(Math.random() * 3); // siguiente en 2-4 días (aleatorio, media ~3)
+        // limpiar selección del día para que la próxima vez sea aleatoria
+        estado.temaDia = '';
+        estado.accionDia = '';
+        estado.mensajeDia = '';
+        guardar();
+      }
     }
 
     const entra = hoy >= new Date(ANIO, MES, 1, 21, 0, 0);
