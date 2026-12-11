@@ -323,10 +323,8 @@
 
     function mostrarAvisoNoche() {
       const ahora = fechaHoy();
-      const clave = 'avisoNoche-' + ahora.getFullYear() + '-' + ahora.getMonth() + '-' + ahora.getDate();
-      const esNoche = ahora.getHours() >= 20 || ahora.getHours() < 6;
+      const clave = 'avisoSorpresa-' + ahora.getFullYear() + '-' + ahora.getMonth() + '-' + ahora.getDate();
       const simulando = new URLSearchParams(location.search).has('simular');
-      if (!esNoche && !simulando) return;
       try { if (!simulando && localStorage.getItem(clave)) return; } catch (e) {}
       const aviso = document.getElementById('avisoNoche');
       const cerrar = document.getElementById('cerrarAviso');
