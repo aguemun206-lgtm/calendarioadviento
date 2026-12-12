@@ -253,6 +253,52 @@
   }
   .i27-play p{margin:0;font:600 .95rem/1.4 'Segoe UI',Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;opacity:.9}
   @keyframes pulsoPlay{50%{transform:scale(1.07);box-shadow:0 0 0 14px rgba(255,255,255,.08)}}
+
+  /* ===== Pantalla final: botón gigante con todas las fotos ===== */
+  #pantallaSorpresa{position:fixed;inset:0;z-index:25;background:#100409;overflow:hidden}
+  #pantallaSorpresa[hidden]{display:none}
+  .ps-fotos{
+    position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);
+    grid-auto-rows:1fr;gap:3px;opacity:.75;
+  }
+  @media (min-width:760px){ .ps-fotos{grid-template-columns:repeat(7,1fr)} }
+  .ps-fotos span{
+    background-size:cover;background-position:center;background-color:#2a0a17;
+    filter:grayscale(1) contrast(1.05) brightness(.85);
+  }
+  .ps-velo{
+    position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(ellipse at 50% 45%,rgba(16,4,9,.30) 0%,rgba(16,4,9,.74) 60%,rgba(16,4,9,.95) 100%);
+  }
+  .ps-corazon{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:min(90vw,74vh);aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;
+    pointer-events:none;filter:drop-shadow(0 26px 60px rgba(255,94,142,.55));
+    animation:latidoGrande 2.6s ease-in-out infinite;
+  }
+  .ps-corazon svg{position:absolute;inset:0;width:100%;height:100%}
+  .ps-corazon-txt{
+    position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;
+    gap:.5rem;margin-top:-5%;padding:0 12%;
+  }
+  .ps-corazon span{
+    color:#fff;
+    font:900 clamp(1.6rem,7vw,3rem)/1 'Segoe UI',Arial,sans-serif;
+    letter-spacing:.14em;text-shadow:0 6px 18px rgba(90,0,30,.45);
+  }
+  .ps-corazon small{
+    color:#fff;opacity:.92;
+    font:600 clamp(.62rem,2.2vw,.82rem)/1.2 'Segoe UI',Arial,sans-serif;
+    letter-spacing:.3em;text-transform:uppercase;text-shadow:0 3px 10px rgba(90,0,30,.5);
+  }
+  @keyframes latidoGrande{50%{transform:translate(-50%,-50%) scale(1.045)}}
+  #btnSorpresaGrande{
+    position:absolute;inset:0;z-index:3;width:100%;height:100%;padding:0;
+    background:transparent;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  #btnSorpresaGrande:active{background:rgba(255,255,255,.06)}
+  #btnSorpresaGrande:focus-visible{outline:3px solid #fff;outline-offset:-8px}
 </style>
 </head>
 <body>
@@ -315,6 +361,28 @@
     </div>
     <button type="button" class="i27-saltar" id="i27saltar">Saltar</button>
     <audio id="i27audio" src="intro/musica.mp3" preload="auto"></audio>
+  </div>
+
+  <div id="pantallaSorpresa" hidden>
+    <div class="ps-fotos" id="psFotos" aria-hidden="true"></div>
+    <div class="ps-velo" aria-hidden="true"></div>
+    <div class="ps-corazon" aria-hidden="true">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="psGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ff9cc0"/>
+            <stop offset=".55" stop-color="#ff4f86"/>
+            <stop offset="1" stop-color="#d92f6b"/>
+          </linearGradient>
+        </defs>
+        <path d="M50 89 C50 89 7 61 7 34 C7 19 18 9 31 9 C40.5 9 47 14 50 19.5 C53 14 59.5 9 69 9 C82 9 93 19 93 34 C93 61 50 89 50 89 Z" fill="url(#psGrad)"/>
+      </svg>
+      <div class="ps-corazon-txt">
+        <span>SORPRESA</span>
+        <small>Toca para abrir</small>
+      </div>
+    </div>
+    <button id="btnSorpresaGrande" type="button" aria-label="Abrir la sorpresa"></button>
   </div>
 
   <script>
@@ -380,6 +448,10 @@
     if (btnSorpresa) {
       btnSorpresa.addEventListener('click', () => { location.href = SORPRESA_URL; });
     }
+    const btnSorpresaGrande = document.getElementById('btnSorpresaGrande');
+    if (btnSorpresaGrande) {
+      btnSorpresaGrande.addEventListener('click', () => { location.href = SORPRESA_URL; });
+    }
 
     function enCuentaAtras() {
       const ahora = fechaHoy();
@@ -408,6 +480,26 @@
       }, 220);
     }
 
+    const INTRO_FOTOS = [
+      'intro/f1.jpg','intro/f2.jpg','intro/f3.jpg','intro/f4.jpg',
+      'intro/f5.jpg','intro/f6.jpg','intro/f7.jpg','intro/f8.jpg',
+      'intro/f9.jpg','intro/f10.jpg','intro/f11.jpg','intro/f12.jpg'
+    ];
+    const INTRO_ESCENAS = [
+      { f: INTRO_FOTOS[0], t: 'La espera ha acabado' },
+      { f: INTRO_FOTOS[1] },
+      { f: INTRO_FOTOS[2], t: 'La mayor sorpresa llega' },
+      { f: INTRO_FOTOS[3] },
+      { f: INTRO_FOTOS[4], t: 'Y es solo para ti' },
+      { f: INTRO_FOTOS[5] },
+      { f: INTRO_FOTOS[6], t: 'Hecho con muchísimo amor' },
+      { f: INTRO_FOTOS[7] },
+      { f: INTRO_FOTOS[8], t: 'De Adri para mi niño' },
+      { f: INTRO_FOTOS[9] },
+      { f: INTRO_FOTOS[10], t: 'Mi persona favorita' },
+      { f: INTRO_FOTOS[11], t: 'El mayor regalo está aquí' }
+    ];
+
     function sorpresaDisponible() {
       return fechaHoy() >= new Date(ANIO, MES, SORPRESA_DIA, 21, 0, 0);
     }
@@ -427,6 +519,32 @@
       document.getElementById('calendario').hidden = false;
       const sw = document.getElementById('sorpresaWrap');
       if (sw) sw.hidden = false;
+    }
+
+    let mosaicoListo = false;
+    function mostrarPantallaSorpresa() {
+      document.getElementById('calendario').hidden = true;
+      document.getElementById('cuenta27').hidden = true;
+      const sw = document.getElementById('sorpresaWrap');
+      if (sw) sw.hidden = true;
+      const aviso = document.getElementById('avisoNoche');
+      if (aviso) aviso.hidden = true;
+      const box = document.getElementById('pantallaSorpresa');
+      if (!mosaicoListo) {
+        const cont = document.getElementById('psFotos');
+        for (let i = 1; i <= 26; i++) {
+          const s = document.createElement('span');
+          s.style.backgroundImage = 'url("intro/m' + i + '.jpg")';
+          cont.appendChild(s);
+        }
+        mosaicoListo = true;
+      }
+      box.hidden = false;
+    }
+
+    function revelarSorpresa() {
+      if (esDia27(fechaHoy())) mostrarPantallaSorpresa();
+      else revelarCalendario();
     }
 
     let introLanzada = false;
@@ -450,13 +568,9 @@
       const capaPlay = document.getElementById('i27play');
       const audio = document.getElementById('i27audio');
 
-      const escenas = [
-        { f: 'intro/f1.jpg', t: 'La espera ha acabado' },
-        { f: 'intro/f2.jpg', t: 'La mayor sorpresa llega' },
-        { f: 'intro/f4.jpg', t: 'Y es solo para ti' },
-        { f: 'intro/f6.jpg', t: 'Mi persona favorita' }
-      ];
+      const escenas = INTRO_ESCENAS;
       escenas.forEach(e => { const im = new Image(); im.src = e.f; });
+      for (let i = 1; i <= 26; i++) { const im = new Image(); im.src = 'intro/m' + i + '.jpg'; }
 
       box.hidden = false;
       box.setAttribute('aria-hidden', 'false');
@@ -526,6 +640,8 @@
       const escena = async () => {
         serie.classList.add('on');
         for (const e of escenas) {
+          if (terminado) return;
+          const dur = e.t ? 3600 : 2550;
           foto.style.backgroundImage = 'url("' + e.f + '")';
           foto.classList.remove('on');
           texto.classList.remove('on');
@@ -534,24 +650,30 @@
           foto.classList.add('on');
           await esperar(320);
           if (terminado) return;
-          texto.textContent = e.t;
-          void texto.offsetWidth;
-          texto.classList.add('on');
-          await esperar(2700);
+          if (e.t) {
+            texto.textContent = e.t;
+            void texto.offsetWidth;
+            texto.classList.add('on');
+          }
+          await esperar(dur - 740);
           if (terminado) return;
           texto.classList.remove('on');
           foto.classList.remove('on');
-          await esperar(760);
+          await esperar(420);
         }
         if (terminado) return;
-        texto.innerHTML = '<span class="i27-logo">Adri &amp; Manu</span><small>La sorpresa ya está aquí</small>';
+        texto.innerHTML = '<span class="i27-logo">Adri &amp; Manu</span><small>27 · 12 · 2026</small>';
         void texto.offsetWidth;
         texto.classList.add('on');
         serie.classList.remove('on');
-        await esperar(2800);
+        let resto = 4500;
+        if (!audio.paused && !audio.ended && isFinite(audio.duration)) {
+          resto = Math.max(1200, (audio.duration - audio.currentTime) * 1000 + 250);
+        }
+        await esperar(resto);
         if (terminado) return;
         texto.classList.remove('on');
-        await esperar(600);
+        await esperar(700);
         terminar();
       };
 
@@ -578,8 +700,8 @@
       if (lluviaTimer) { clearInterval(lluviaTimer); lluviaTimer = null; }
       if (capaLluvia) capaLluvia.hidden = true;
       document.getElementById('cuenta27').hidden = true;
-      if (debeIntro()) lanzarIntro(revelarCalendario);
-      else revelarCalendario();
+      if (debeIntro()) lanzarIntro(revelarSorpresa);
+      else revelarSorpresa();
     }
 
     function actualizarCuenta() {
@@ -600,6 +722,8 @@
       document.getElementById('calendario').hidden = true;
       document.getElementById('cuenta27').hidden = false;
       iniciarLluviaCorazones();
+      INTRO_FOTOS.forEach(f => { const im = new Image(); im.src = f; });
+      for (let i = 1; i <= 26; i++) { const im = new Image(); im.src = 'intro/m' + i + '.jpg'; }
       if (!actualizarCuenta()) {
         const t = setInterval(() => { if (actualizarCuenta()) clearInterval(t); }, 1000);
       }
@@ -775,7 +899,11 @@
       const lista = entra && sorpresaDisponible();
       const forzarIntro = new URLSearchParams(location.search).get('intro') === '1';
       if (lista && forzarIntro) {
-        lanzarIntro(() => { revelarCalendario(); efectoAmorAleatorio(); });
+        lanzarIntro(() => { revelarSorpresa(); efectoAmorAleatorio(); });
+        return;
+      }
+      if (lista && esDia27(hoy)) {
+        mostrarPantallaSorpresa();
         return;
       }
       if (entra) {
