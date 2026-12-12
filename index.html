@@ -180,6 +180,79 @@
     10%{opacity:1}
     100%{transform:translateY(115vh) translateX(var(--deriva)) rotate(360deg);opacity:.95}
   }
+
+  /* ===== Introducción del día 27 (estilo serie) ===== */
+  #intro27{
+    position:fixed;inset:0;z-index:80;background:#000;color:#fff;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;transition:opacity 1s ease;
+  }
+  #intro27[hidden]{display:none}
+  #intro27.visible{opacity:1}
+  .i27-foto{
+    position:absolute;inset:-2%;background-size:cover;background-position:center;
+    filter:contrast(1.06) brightness(.8);opacity:0;transform:scale(1.03);
+    transition:opacity 1.2s ease,transform 7s linear;
+  }
+  .i27-foto.on{opacity:.6;transform:scale(1.14)}
+  .i27-velo{
+    position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.05) 0%,rgba(0,0,0,.45) 55%,rgba(0,0,0,.9) 100%),
+      linear-gradient(180deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.15) 40%,rgba(0,0,0,.15) 60%,rgba(0,0,0,.88) 100%);
+  }
+  .i27-grano{
+    position:absolute;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:screen;
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .i27-barras{position:absolute;inset:0;pointer-events:none}
+  .i27-barras::before,.i27-barras::after{content:"";position:absolute;left:0;right:0;height:7vh;background:#000}
+  .i27-barras::before{top:0}
+  .i27-barras::after{bottom:0}
+  .i27-serie{
+    position:absolute;top:calc(7vh + 20px);left:0;right:0;z-index:3;text-align:center;padding:0 40px;
+    font:600 clamp(.6rem,2.3vw,.76rem)/1.4 'Segoe UI',Arial,sans-serif;
+    letter-spacing:.5em;text-transform:uppercase;color:#fff;opacity:0;transition:opacity 1.2s ease;
+  }
+  .i27-serie.on{opacity:.85}
+  .i27-texto{
+    position:relative;z-index:3;margin:0;padding:0 6vw;max-width:1000px;text-align:center;
+    font-family:Georgia,'Times New Roman',serif;font-weight:700;text-transform:uppercase;
+    font-size:clamp(1.9rem,7vw,4.4rem);line-height:1.06;letter-spacing:.05em;
+    text-shadow:0 8px 40px rgba(0,0,0,.9),0 2px 6px rgba(0,0,0,.7);
+    opacity:0;transform:translateY(16px) scale(.985);
+    transition:opacity 1s ease,transform 1s ease,letter-spacing 4s ease;
+  }
+  .i27-texto.on{opacity:1;transform:translateY(0) scale(1);letter-spacing:.11em}
+  .i27-texto small{
+    display:block;margin-top:1.2rem;font-family:'Segoe UI',Arial,sans-serif;font-weight:600;
+    font-size:clamp(.68rem,2.4vw,.9rem);letter-spacing:.45em;opacity:.7;text-transform:uppercase;
+  }
+  .i27-logo{
+    display:block;font-family:Georgia,'Times New Roman',serif;text-transform:none;letter-spacing:.01em;
+    font-size:clamp(2.4rem,10vw,5.6rem);line-height:1;
+  }
+  .i27-saltar{
+    position:absolute;right:14px;bottom:calc(7vh + 16px);z-index:5;
+    background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.5);color:#fff;
+    padding:10px 18px;border-radius:999px;font:600 .85rem/1 'Segoe UI',Arial,sans-serif;
+    letter-spacing:.06em;cursor:pointer;backdrop-filter:blur(4px);
+  }
+  .i27-saltar:hover{background:rgba(255,255,255,.16)}
+  .i27-saltar[hidden]{display:none}
+  .i27-play{
+    position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;gap:16px;
+    align-items:center;justify-content:center;background:rgba(0,0,0,.3);cursor:pointer;
+  }
+  .i27-play[hidden]{display:none}
+  .i27-play button{
+    width:86px;height:86px;border-radius:50%;border:2px solid rgba(255,255,255,.75);
+    background:rgba(255,255,255,.12);color:#fff;font-size:1.9rem;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;padding-left:7px;
+    animation:pulsoPlay 2s ease-in-out infinite;backdrop-filter:blur(3px);
+  }
+  .i27-play p{margin:0;font:600 .95rem/1.4 'Segoe UI',Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;opacity:.9}
+  @keyframes pulsoPlay{50%{transform:scale(1.07);box-shadow:0 0 0 14px rgba(255,255,255,.08)}}
 </style>
 </head>
 <body>
@@ -227,6 +300,21 @@
       <p class="aviso-texto">La sorpresa se acerca...</p>
       <button id="cerrarAviso" class="aviso-btn" type="button">Cerrar</button>
     </div>
+  </div>
+
+  <div id="intro27" hidden aria-hidden="true">
+    <div class="i27-foto" id="i27foto"></div>
+    <div class="i27-velo"></div>
+    <div class="i27-grano"></div>
+    <div class="i27-barras"></div>
+    <div class="i27-serie" id="i27serie">Una sorpresa de Adri &amp; Manu</div>
+    <div class="i27-texto" id="i27texto"></div>
+    <div class="i27-play" id="i27play" hidden>
+      <button type="button" id="i27empezar" aria-label="Empezar">▶</button>
+      <p>Toca para empezar</p>
+    </div>
+    <button type="button" class="i27-saltar" id="i27saltar">Saltar</button>
+    <audio id="i27audio" src="intro/musica.mp3" preload="auto"></audio>
   </div>
 
   <script>
@@ -320,14 +408,178 @@
       }, 220);
     }
 
+    function sorpresaDisponible() {
+      return fechaHoy() >= new Date(ANIO, MES, SORPRESA_DIA, 21, 0, 0);
+    }
+
+    function esDia27(f) {
+      return f.getFullYear() === ANIO && f.getMonth() === MES && f.getDate() === SORPRESA_DIA;
+    }
+
+    function debeIntro() {
+      const p = new URLSearchParams(location.search).get('intro');
+      if (p === '0') return false;
+      if (p === '1') return true;
+      return esDia27(fechaHoy()) && sorpresaDisponible();
+    }
+
+    function revelarCalendario() {
+      document.getElementById('calendario').hidden = false;
+      const sw = document.getElementById('sorpresaWrap');
+      if (sw) sw.hidden = false;
+    }
+
+    let introLanzada = false;
+    function lanzarIntro(alTerminar) {
+      if (introLanzada) { alTerminar(); return; }
+      introLanzada = true;
+
+      const aviso = document.getElementById('avisoNoche');
+      if (aviso) aviso.hidden = true;
+      document.querySelectorAll('.burbuja-amor').forEach(el => el.remove());
+      const capaAmor = document.getElementById('capaAmor');
+      if (capaAmor) capaAmor.hidden = true;
+      const lluvia = document.getElementById('lluviaCorazones');
+      if (lluvia) lluvia.hidden = true;
+
+      const box = document.getElementById('intro27');
+      const foto = document.getElementById('i27foto');
+      const texto = document.getElementById('i27texto');
+      const serie = document.getElementById('i27serie');
+      const saltar = document.getElementById('i27saltar');
+      const capaPlay = document.getElementById('i27play');
+      const audio = document.getElementById('i27audio');
+
+      const escenas = [
+        { f: 'intro/f1.jpg', t: 'La espera ha acabado' },
+        { f: 'intro/f2.jpg', t: 'La mayor sorpresa llega' },
+        { f: 'intro/f4.jpg', t: 'Y es solo para ti' },
+        { f: 'intro/f6.jpg', t: 'Mi persona favorita' }
+      ];
+      escenas.forEach(e => { const im = new Image(); im.src = e.f; });
+
+      box.hidden = false;
+      box.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      requestAnimationFrame(() => box.classList.add('visible'));
+
+      let terminado = false;
+      let empezado = false;
+      let alCancelar = null;
+      let timers = [];
+
+      const esperar = ms => new Promise(res => {
+        const t = setTimeout(res, ms);
+        timers.push(t);
+        alCancelar = () => { clearTimeout(t); res(); };
+      });
+
+      const subirAudio = () => {
+        let pasos = 0;
+        const id = setInterval(() => {
+          pasos++;
+          try { audio.volume = Math.min(0.9, audio.volume + 0.05); } catch (e) {}
+          if (audio.volume >= 0.9 || pasos > 40) clearInterval(id);
+        }, 70);
+      };
+
+      const bajarAudio = () => {
+        if (audio.paused) return;
+        let pasos = 0;
+        const id = setInterval(() => {
+          pasos++;
+          try { audio.volume = Math.max(0, audio.volume - 0.06); } catch (e) {}
+          if (audio.volume <= 0 || pasos > 20) { clearInterval(id); try { audio.pause(); } catch (e) {} }
+        }, 60);
+      };
+
+      const terminar = () => {
+        if (terminado) return;
+        terminado = true;
+        timers.forEach(clearTimeout);
+        timers = [];
+        if (alCancelar) { alCancelar(); alCancelar = null; }
+        bajarAudio();
+        saltar.hidden = true;
+        capaPlay.hidden = true;
+        box.classList.remove('visible');
+        alTerminar();
+        setTimeout(() => {
+          box.hidden = true;
+          box.setAttribute('aria-hidden', 'true');
+          document.body.style.overflow = '';
+          foto.classList.remove('on');
+          texto.classList.remove('on');
+          texto.innerHTML = '';
+          serie.classList.remove('on');
+        }, 1000);
+      };
+
+      const reproducir = () => {
+        try { audio.currentTime = 0; } catch (e) {}
+        try { audio.volume = 0; } catch (e) {}
+        const p = audio.play();
+        if (p && typeof p.then === 'function') return p.then(() => true).catch(() => false);
+        return Promise.resolve(!audio.paused);
+      };
+
+      const escena = async () => {
+        serie.classList.add('on');
+        for (const e of escenas) {
+          foto.style.backgroundImage = 'url("' + e.f + '")';
+          foto.classList.remove('on');
+          texto.classList.remove('on');
+          texto.textContent = '';
+          void foto.offsetWidth;
+          foto.classList.add('on');
+          await esperar(320);
+          if (terminado) return;
+          texto.textContent = e.t;
+          void texto.offsetWidth;
+          texto.classList.add('on');
+          await esperar(2700);
+          if (terminado) return;
+          texto.classList.remove('on');
+          foto.classList.remove('on');
+          await esperar(760);
+        }
+        if (terminado) return;
+        texto.innerHTML = '<span class="i27-logo">Adri &amp; Manu</span><small>La sorpresa ya está aquí</small>';
+        void texto.offsetWidth;
+        texto.classList.add('on');
+        serie.classList.remove('on');
+        await esperar(2800);
+        if (terminado) return;
+        texto.classList.remove('on');
+        await esperar(600);
+        terminar();
+      };
+
+      const arrancar = () => {
+        if (empezado || terminado) return;
+        empezado = true;
+        capaPlay.hidden = true;
+        subirAudio();
+        escena();
+      };
+
+      saltar.addEventListener('click', terminar, { once: true });
+      capaPlay.addEventListener('click', () => { reproducir().then(arrancar); }, { once: true });
+
+      reproducir().then(ok => {
+        if (terminado) return;
+        if (ok) arrancar();
+        else capaPlay.hidden = false;
+      });
+    }
+
     function mostrarSorpresaFinal() {
       const capaLluvia = document.getElementById('lluviaCorazones');
       if (lluviaTimer) { clearInterval(lluviaTimer); lluviaTimer = null; }
       if (capaLluvia) capaLluvia.hidden = true;
       document.getElementById('cuenta27').hidden = true;
-      document.getElementById('calendario').hidden = false;
-      const sw = document.getElementById('sorpresaWrap');
-      if (sw) sw.hidden = false;
+      if (debeIntro()) lanzarIntro(revelarCalendario);
+      else revelarCalendario();
     }
 
     function actualizarCuenta() {
@@ -520,10 +772,15 @@
         mostrarAvisoNoche();
         return;
       }
+      const lista = entra && sorpresaDisponible();
+      if (lista && debeIntro()) {
+        lanzarIntro(() => { revelarCalendario(); efectoAmorAleatorio(); });
+        return;
+      }
       if (entra) {
         document.getElementById('calendario').hidden = false;
         const sw = document.getElementById('sorpresaWrap');
-        if (sw && sePuedeAbrir(SORPRESA_DIA)) sw.hidden = false;
+        if (sw && lista) sw.hidden = false;
       } else {
         document.getElementById('bloqueado').hidden = false;
       }
