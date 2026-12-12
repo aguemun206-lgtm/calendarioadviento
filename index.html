@@ -54,6 +54,8 @@
   @keyframes girar { to { transform: rotate(360deg); } }
   .candado { font-size: 3.2rem; }
   .pantalla p { font-size: 1.05rem; line-height: 1.5; max-width: 340px; }
+  #manana .candado { font-size: 3.8rem; }
+  #manana p { font-size: 1.45rem; font-weight: 800; }
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
@@ -191,6 +193,11 @@
     <p><strong>TodavÃ­a no es hora.</strong><br>El calendario se abre el 1 de diciembre de 2026 a las 21:00.</p>
   </div>
 
+  <div class="pantalla" id="manana" hidden>
+    <div class="candado" aria-hidden="true">💌</div>
+    <p><strong>Mañana ábrelo de nuevo</strong></p>
+  </div>
+
   <div id="calendario" hidden>
     <div class="grid" id="grid"></div>
     <div id="sorpresaWrap" hidden>
@@ -240,6 +247,10 @@
     const __inicioReal = Date.now();
 
     const hoy = fechaHoy();
+
+    function esDia26(f) {
+      return f.getFullYear() === ANIO && f.getMonth() === MES && f.getDate() === 26;
+    }
 
     function sePuedeAbrir(dia) {
       return hoy >= new Date(ANIO, MES, dia, 21, 0, 0);
@@ -496,13 +507,19 @@
 
     const entra = hoy >= new Date(ANIO, MES, 1, 21, 0, 0);
     setTimeout(() => {
+      document.getElementById('carga').hidden = true;
+      if (esDia26(hoy)) {
+        document.getElementById('manana').hidden = false;
+        // Si se queda la pestaña abierta, al pasar el día vuelve el calendario solo.
+        setInterval(() => { if (!esDia26(fechaHoy())) location.reload(); }, 15000);
+        return;
+      }
       if (enCuentaAtras()) {
         iniciarCuentaAtras();
         efectoAmorAleatorio();
         mostrarAvisoNoche();
         return;
       }
-      document.getElementById('carga').hidden = true;
       if (entra) {
         document.getElementById('calendario').hidden = false;
         const sw = document.getElementById('sorpresaWrap');
