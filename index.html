@@ -773,7 +773,8 @@
         return;
       }
       const lista = entra && sorpresaDisponible();
-      if (lista && debeIntro()) {
+      const forzarIntro = new URLSearchParams(location.search).get('intro') === '1';
+      if (lista && forzarIntro) {
         lanzarIntro(() => { revelarCalendario(); efectoAmorAleatorio(); });
         return;
       }
